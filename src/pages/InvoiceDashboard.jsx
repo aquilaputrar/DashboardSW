@@ -103,16 +103,12 @@ const InvoiceDashboard = ({ onMenuClick }) => {
     if (loading && rawData.length === 0) {
         return (
             <div className="h-full w-full flex flex-col items-center justify-center bg-[#0b0c10]">
-                <div className="relative mb-6">
-                    <div className="absolute inset-x-0 inset-y-2 bg-teal-500/20 rounded-full animate-ping blur-md"></div>
-                    <div className="p-6 bg-[#1a1b23] rounded-2xl shadow-2xl relative z-10 flex flex-col items-center justify-center border border-gray-800">
-                        <div className="flex flex-col gap-1.5 items-center mb-4">
-                            <div className="w-8 h-2.5 bg-[#E8A838] rounded-full transform skew-x-12 relative left-2"></div>
-                            <div className="w-8 h-2.5 bg-[#2EC4B6] rounded-full transform skew-x-12"></div>
+                        <div className="relative mb-6">
+                            <div className="absolute -inset-10 bg-orange-500/10 rounded-full blur-3xl animate-pulse"></div>
+                            <div className="relative w-28 h-28 flex items-center justify-center">
+                                <img src="/logo.png" alt="Logo" className="w-full h-full object-contain animate-float" />
+                            </div>
                         </div>
-                        <Loader2 className="animate-spin text-teal-500" size={32} />
-                    </div>
-                </div>
                 <h2 className="text-xl font-bold text-white tracking-tight">Menghubungkan ke Database...</h2>
                 <p className="text-gray-400 mt-2 text-sm tracking-wide animate-pulse">Mengambil data terbaru dari Google Sheets</p>
             </div>
@@ -264,13 +260,9 @@ const InvoiceDashboard = ({ onMenuClick }) => {
             {loading && rawData.length > 0 && (
                 <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#0b0c10]/80 backdrop-blur-sm animate-fade-in">
                     <div className="relative mb-4">
-                        <div className="absolute inset-0 bg-teal-500/20 rounded-full animate-ping blur-sm"></div>
-                        <div className="px-6 py-5 bg-[#1a1b23] rounded-2xl shadow-2xl relative z-10 flex flex-col items-center justify-center border border-gray-800">
-                            <div className="flex flex-col gap-1.5 items-center mb-4">
-                                <div className="w-6 h-2 bg-[#E8A838] rounded-full transform skew-x-12 relative left-1.5"></div>
-                                <div className="w-6 h-2 bg-[#2EC4B6] rounded-full transform skew-x-12"></div>
-                            </div>
-                            <Loader2 className="animate-spin text-teal-400" size={24} />
+                        <div className="absolute -inset-2 bg-orange-500/20 rounded-full blur-md animate-pulse"></div>
+                        <div className="relative w-16 h-16 flex items-center justify-center">
+                            <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
                         </div>
                     </div>
                     <h3 className="text-lg font-bold text-white tracking-tight">Memperbarui Data...</h3>

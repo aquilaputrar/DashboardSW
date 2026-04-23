@@ -14,18 +14,20 @@ export const Sidebar = ({ activePage, setActivePage, isOpen }) => {
                 fixed lg:static inset-y-0 left-0
                 ${isOpen ? 'w-64' : 'w-0 lg:w-[72px] overflow-hidden'}`}
         >
-            {/* Logo Area */}
-            <div className="h-16 flex items-center justify-center lg:justify-start lg:px-5 border-b border-gray-800 overflow-hidden">
-                <div className="flex items-center min-w-max">
-                    <div className="p-2 bg-gray-800 rounded-lg shrink-0">
-                        <div className="flex flex-col gap-1 items-start">
-                            <div className="w-5 h-2 bg-[#E8A838] rounded-full transform skew-x-12 relative left-1"></div>
-                            <div className="w-5 h-2 bg-[#2EC4B6] rounded-full transform skew-x-12"></div>
+            <div className={`h-20 flex items-center border-b border-white/5 overflow-hidden transition-all duration-300 ${isOpen ? 'justify-start px-6' : 'justify-center'}`}>
+                <div className="flex items-center">
+                    <div className="relative group flex items-center justify-center">
+                        <div className="absolute -inset-3 bg-gradient-to-r from-orange-500/20 to-yellow-500/10 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition duration-700"></div>
+                        <div className="relative w-10 h-10 flex items-center justify-center transition-transform duration-500 group-hover:scale-110">
+                            <img src="/logo.png" alt="Logo" className="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
                         </div>
                     </div>
 
-                    <div className={`ml-3 transition-opacity duration-300 ${isOpen ? 'opacity-100 flex' : 'opacity-0 hidden'}`}>
-                        <h1 className="text-sm font-bold text-white tracking-tight leading-tight">Shoe<br />Workshop</h1>
+                    <div className={`ml-4 transition-all duration-300 ${isOpen ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 hidden'}`}>
+                        <div className="flex flex-col">
+                            <span className="text-sm font-black text-white tracking-[0.2em] uppercase leading-none">SHOE</span>
+                            <span className="text-[10px] font-medium text-orange-500 tracking-[0.3em] uppercase mt-1">WORKSHOP</span>
+                        </div>
                     </div>
                 </div>
             </div>

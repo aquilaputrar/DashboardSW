@@ -8,68 +8,155 @@ const AIAnalyst = ({ data = [] }) => {
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [apiError, setApiError] = useState(null);
-    const groqRef = useRef(null);
     const conversationRef = useRef([]);
     const messagesEndRef = useRef(null);
 
     useEffect(() => {
         const apiKey = import.meta.env.VITE_GROQ_API_KEY;
         if (!apiKey) {
-            setApiError('API Key Groq tidak ditemukan.');
-            return;
+            setApiError('API Key Groq tidak ditemukan di .env (VITE_GROQ_API_KEY)');
         }
-        groqRef.current = new Groq({ apiKey, dangerouslyAllowBrowser: true });
     }, []);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, isLoading]);
 
+    // PRE-CALCULATE DETAILED STATS + MONTHLY TRENDS
+    const getDetailedStats = () => {
+        if (!data || data.length === 0) return "No data available.";
+        
+        const now = new Date();
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+
+        // 1. GLOBAL TOTALS
+        const totalRevenue = data.reduce((sum, item) => sum + (Number(item.total_bill) || 0), 0);
+        const paidRevenue = data.filter(i => i.status_pembayaran === 'Selesai').reduce((sum, i) => sum + (Number(i.total_bill) || 0), 0);
+        const unpaidCount = data.filter(i => i.status_pembayaran !== 'Selesai').length;
+        const unpaidTotal = totalRevenue - paidRevenue;
+
+        // 2. MONTHLY BREAKDOWN (Last 12 Months)
+        const monthlyStats = {};
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        
+        data.forEach(i => {
+            const d = new Date(i.created_at);
+            const key = `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+            if (!monthlyStats[key]) monthlyStats[key] = { total: 0, count: 0 };
+            monthlyStats[key].total += (Number(i.total_bill) || 0);
+            monthlyStats[key].count += 1;
+        });
+
+        const monthlyTrendText = Object.entries(monthlyStats)
+            .sort((a, b) => {
+                const [mA, yA] = a[0].split(' ');
+                const [mB, yB] = b[0].split(' ');
+                return new Date(`${mA} 1, ${yA}`) - new Date(`${mB} 1, ${yB}`);
+            })
+            .map(([month, val]) => `- ${month}: Rp ${val.total.toLocaleString('id-ID')} (${val.count} invoice)`)
+            .join('\n');
+
+        // 3. TOP CUSTOMERS (Value)
+        const customerStats = {};
+        data.forEach(i => {
+            customerStats[i.customer_name] = (customerStats[i.customer_name] || 0) + (Number(i.total_bill) || 0);
+        });
+        const topCustomers = Object.entries(customerStats)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(([name, total]) => `${name} (Rp ${total.toLocaleString('id-ID')})`)
+            .join(', ');
+
+        return {
+            totalRevenue: totalRevenue.toLocaleString('id-ID'),
+            thisMonthRevenue: monthlyStats[`${monthNames[currentMonth]} ${currentYear}`]?.total.toLocaleString('id-ID') || "0",
+            invoiceCount: data.length,
+            thisMonthCount: monthlyStats[`${monthNames[currentMonth]} ${currentYear}`]?.count || 0,
+            paidPercent: ((paidRevenue / totalRevenue) * 100).toFixed(1),
+            unpaidTotal: unpaidTotal.toLocaleString('id-ID'),
+            unpaidCount,
+            topCustomers,
+            monthlyTrendText,
+            avgInvoice: (totalRevenue / data.length).toLocaleString('id-ID')
+        };
+    };
+
     const handleSend = async (overrideText) => {
         const userText = (overrideText ?? input).trim();
         if (!userText || isLoading) return;
-        if (!groqRef.current) return;
+        
+        const apiKey = import.meta.env.VITE_GROQ_API_KEY;
+        if (!apiKey) {
+            setMessages(prev => [...prev, { role: 'error', text: 'VITE_GROQ_API_KEY belum diset.' }]);
+            return;
+        }
 
         setMessages(prev => [...prev, { role: 'user', text: userText }]);
         setInput('');
         setIsLoading(true);
 
         try {
-            // FORMAT DATA UTUH KE FORMAT SUPER KOMPRES (Hemat Token)
-            // Format: [Tgl, Customer, Total, Status]
-            const fullDataset = (data || []).map(i => [
-                new Date(i.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' }),
-                i.customer_name?.substring(0, 15),
-                Math.round(i.total_bill || 0),
-                i.status_pembayaran
-            ]);
-
-            const SYSTEM_PROMPT = `Kamu adalah Senior Data Analyst.
-BERIKUT ADALAH SELURUH DATABASE INVOICE (${data.length} baris):
-Format: [Tanggal, NamaCustomer, TotalBill, Status]
-Dataset: ${JSON.stringify(fullDataset)}
-
-INSTRUKSI:
-1. Kamu memegang SELURUH data di atas. Jangan meringkas atau menebak.
-2. Jawab pertanyaan user dengan melakukan scanning manual ke dataset di atas.
-3. Berikan jawaban yang SANGAT DETAIL dan AKURAT (sebutkan angka rupiah dan nama customer).
-4. Jika ditanya tanggal tertentu, hitung HANYA yang ada di tanggal tersebut.
-5. Gunakan Bahasa Indonesia yang sangat profesional.`;
-
-            const chatCompletion = await groqRef.current.chat.completions.create({
-                messages: [
-                    { role: "system", content: SYSTEM_PROMPT },
-                    ...conversationRef.current.slice(-4).map(m => ({
-                        role: m.role === 'user' ? 'user' : 'assistant',
-                        content: m.text
-                    })),
-                    { role: "user", content: userText }
-                ],
-                model: "llama-3.1-8b-instant",
-                temperature: 0.1,
+            const stats = getDetailedStats();
+            
+            // Format dataset ringkas (Dikurangi ke 70 baris agar tidak kena HTTP 413 Payload Too Large)
+            const datasetMini = (data || []).slice(0, 70).map(i => {
+                const dateStr = i.created_at ? (typeof i.created_at === 'string' ? i.created_at : new Date(i.created_at).toISOString()) : '';
+                return {
+                    tgl: dateStr.split('T')[0],
+                    cust: i.customer_name?.substring(0, 15),
+                    total: Math.round(i.total_bill || 0),
+                    status: i.status_pembayaran
+                };
             });
 
-            const responseText = chatCompletion.choices[0]?.message?.content || "";
+            const SYSTEM_PROMPT = `Anda adalah Senior Data Analyst ShoeWorkshop.
+INFORMASI RAHASIA (BISIKAN): Anda memegang rekap SELURUH database meskipun hanya melihat 70 baris raw data.
+1. GLOBAL PERFORMANCE:
+   - Total Revenue: Rp ${stats.totalRevenue}
+   - Rata-rata Nilai Invoice: Rp ${stats.avgInvoice}
+   - Rasio Pelunasan: ${stats.paidPercent}%
+   - Total Piutang: Rp ${stats.unpaidTotal} (${stats.unpaidCount} invoice belum lunas)
+
+2. TREN BULANAN (PENTING):
+${stats.monthlyTrendText}
+
+3. TOP CUSTOMERS (LOYALTY):
+   - ${stats.topCustomers}
+
+DATASET TERBARU (Hanya untuk detail transaksi):
+${JSON.stringify(datasetMini)}
+
+INSTRUKSI KHUSUS:
+- Jika user tanya soal bulan tertentu (misal: April), gunakan data dari "TREN BULANAN".
+- Jika user tanya soal Piutang/Hutang, gunakan data "GLOBAL PERFORMANCE".
+- Jangan pernah bilang "Saya tidak punya data bulan itu" jika data bulan tersebut ada di TREN BULANAN.
+- Jawab dengan gaya Senior Analyst yang tajam dan solutif.`;
+
+            const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKey}`
+                },
+                body: JSON.stringify({
+                    model: "llama-3.1-8b-instant",
+                    messages: [
+                        { role: "system", content: SYSTEM_PROMPT },
+                        ...conversationRef.current.slice(-4).map(m => ({
+                            role: m.role === 'user' ? 'user' : 'assistant',
+                            content: m.text
+                        })),
+                        { role: "user", content: userText }
+                    ],
+                    temperature: 0.1
+                })
+            });
+
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            
+            const result = await response.json();
+            const responseText = result.choices[0]?.message?.content || "";
             
             conversationRef.current = [
                 ...conversationRef.current,
@@ -110,8 +197,8 @@ INSTRUKSI:
                             <Database size={22} className="text-orange-500" />
                         </div>
                         <div className="flex-1">
-                            <h3 className="text-white font-bold text-sm">Full Context Analyst</h3>
-                            <p className="text-[10px] text-gray-500">Groq Llama 3.1 • Reading {data.length} rows directly</p>
+                            <h3 className="text-white font-bold text-sm">Deep Data Analyst</h3>
+                            <p className="text-[10px] text-gray-500">Groq Llama 3.1 • Deep Context Mode</p>
                         </div>
                         <button onClick={handleClear} className="p-2 text-gray-500 hover:text-white transition-colors">
                             <Trash2 size={16} />
