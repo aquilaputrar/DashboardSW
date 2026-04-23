@@ -259,7 +259,7 @@ export const getPopBreakdownData = (data, granularity = 'Weekly', anchorDateInpu
             else bucketIdx = Math.floor(diffDays / 30); // Approx
 
             if (bucketIdx >= 0 && bucketIdx < labels.length) {
-                currentBuckets[bucketIdx] += item.total_bill || 0;
+                currentBuckets[bucketIdx] += item.amount_paid || 0;
             }
         }
 
@@ -273,17 +273,17 @@ export const getPopBreakdownData = (data, granularity = 'Weekly', anchorDateInpu
             else bucketIdx = Math.floor(diffDays / 30); // Approx
 
             if (bucketIdx >= 0 && bucketIdx < labels.length) {
-                previousBuckets[bucketIdx] += item.total_bill || 0;
+                previousBuckets[bucketIdx] += item.amount_paid || 0;
             }
         }
     });
 
+    const HARI_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     let finalLabels = labels;
     if (granularity === 'Daily') {
-        const formatStr = 'EEE'; // Mon, Tue
         finalLabels = currentBuckets.map((_, i) => {
             const d = new Date(period1Start.getTime() + i * 24 * 60 * 60 * 1000);
-            return format(d, formatStr);
+            return HARI_ID[d.getDay()];
         });
     }
 
@@ -356,9 +356,9 @@ export const get1v1ComparisonData = (data, granularity = 'Monthly', anchorDateIn
         if (!item.created_at) return;
 
         if (item.created_at >= p1Start && item.created_at <= p1End) {
-            currentVal += item.total_bill || 0;
+            currentVal += item.amount_paid || 0;
         } else if (item.created_at >= p2Start && item.created_at <= p2End) {
-            previousVal += item.total_bill || 0;
+            previousVal += item.amount_paid || 0;
         }
     });
 

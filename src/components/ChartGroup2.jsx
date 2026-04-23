@@ -40,7 +40,7 @@ export const DailyVolumeChart = ({ data }) => {
         ],
         series: [
             {
-                name: 'Invoices',
+                name: 'Invoice',
                 type: 'bar',
                 barWidth: '70%',
                 itemStyle: {
@@ -57,7 +57,7 @@ export const DailyVolumeChart = ({ data }) => {
 
     return (
         <div className="bg-[#1a1b23] rounded-xl p-3 shadow-lg border border-gray-800 h-full flex flex-col min-h-[160px]">
-            <h3 className="text-white font-semibold text-xs mb-1">Daily Invoice Volume</h3>
+            <h3 className="text-white font-semibold text-xs mb-1">Volume Invoice Harian</h3>
             <div className="flex-grow min-h-0">
                 <ReactECharts option={options} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'svg' }} />
             </div>
@@ -69,7 +69,7 @@ export const DailyVolumeChart = ({ data }) => {
 // PERIOD OVER PERIOD BREAKDOWN (Line Overlay)
 // ------------------------------------------------------------------
 export const PopBreakdownChart = ({ data, onGranularityChange }) => {
-    const [granularity, setGranularity] = useState('Weekly');
+    const [granularity, setGranularity] = useState('Daily');
 
     const handleDropdown = (e) => {
         const val = e.target.value;
@@ -163,15 +163,15 @@ export const PopBreakdownChart = ({ data, onGranularityChange }) => {
     return (
         <div className="bg-[#1a1b23] rounded-xl p-3 shadow-lg border border-gray-800 h-full relative flex flex-col min-h-[160px]">
             <div className="flex justify-between items-center mb-1 z-10 shrink-0">
-                <h3 className="text-white font-semibold text-xs">PoP Breakdown</h3>
+                <h3 className="text-white font-semibold text-xs">Tren Perbandingan Periode</h3>
                 <select
                     value={granularity}
                     onChange={handleDropdown}
                     className="bg-gray-800 border border-gray-700 text-gray-300 text-[10px] rounded py-0.5 px-1 focus:ring-teal-500 outline-none"
                 >
-                    <option value="Daily">Daily</option>
-                    <option value="Weekly">Weekly</option>
-                    <option value="Monthly">Monthly</option>
+                    <option value="Daily">Harian</option>
+                    <option value="Weekly">Mingguan</option>
+                    <option value="Monthly">Bulanan</option>
                 </select>
             </div>
             <div className="flex-grow flex items-center justify-center min-h-0">
@@ -207,7 +207,7 @@ export const SpkStatusChart = ({ data }) => {
         },
         series: [
             {
-                name: 'SPK Status',
+                name: 'Status SPK',
                 type: 'pie',
                 radius: '60%',
                 center: ['50%', '42%'],
@@ -232,7 +232,7 @@ export const SpkStatusChart = ({ data }) => {
 
     return (
         <div className="bg-[#1a1b23] rounded-xl p-3 shadow-lg border border-gray-800 h-full flex flex-col min-h-[160px]">
-            <h3 className="text-white font-semibold text-xs mb-0 z-10">SPK Status</h3>
+            <h3 className="text-white font-semibold text-xs mb-0 z-10">Status SPK</h3>
             <div className="flex-grow flex items-center justify-center -mt-2 min-h-0">
                 <ReactECharts option={options} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'svg' }} />
             </div>

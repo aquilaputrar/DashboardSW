@@ -3,15 +3,16 @@ import { LayoutDashboard, AlertOctagon, Users } from 'lucide-react';
 
 export const Sidebar = ({ activePage, setActivePage, isOpen }) => {
     const navItems = [
-        { id: 'invoice', label: 'Finance & Invoice', icon: LayoutDashboard },
-        { id: 'cxissue', label: 'QC & CX Issue', icon: AlertOctagon },
-        { id: 'customer', label: 'Customer Demographics', icon: Users },
+        { id: 'invoice', label: 'Keuangan & Faktur', icon: LayoutDashboard },
+        { id: 'cxissue', label: 'Masalah QC & CX', icon: AlertOctagon },
+        { id: 'customer', label: 'Demografi Pelanggan', icon: Users },
     ];
 
     return (
         <div
-            className={`bg-[#1a1b23] border-r border-gray-800 flex flex-col transition-all duration-300 ease-in-out z-20 shrink-0 relative ${isOpen ? 'w-64' : 'w-[72px]'
-                }`}
+            className={`bg-[#1a1b23] border-r border-gray-800 flex flex-col transition-all duration-300 ease-in-out z-40 shrink-0
+                fixed lg:static inset-y-0 left-0
+                ${isOpen ? 'w-64' : 'w-0 lg:w-[72px] overflow-hidden'}`}
         >
             {/* Logo Area */}
             <div className="h-16 flex items-center justify-center lg:justify-start lg:px-5 border-b border-gray-800 overflow-hidden">

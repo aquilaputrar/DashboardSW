@@ -72,7 +72,7 @@ export const fetchInvoiceData = async () => {
                         estimasi_selesai: parseDate(row.estimasi_selesai),
                         created_at: parseDate(row.created_at),
                         updated_at: parseDate(row.updated_at)
-                    })).filter(row => row.spk_number); // Filter out empty/invalid rows
+                    })).filter(row => row.spk_number && row.total_bill > 0); // Filter out empty/invalid rows
 
                     resolve(cleanedData);
                 },

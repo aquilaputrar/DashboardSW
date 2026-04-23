@@ -96,9 +96,9 @@ const CustomerDashboard = ({ onMenuClick }) => {
                     <div>
                         <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
                             <Users className="text-teal-500" size={24} />
-                            Customer Demographics
+                            Demografi Pelanggan
                         </h1>
-                        <p className="text-gray-400 font-medium text-xs mt-1">Growth, Distribution & Insights</p>
+                        <p className="text-gray-400 font-medium text-xs mt-1">Pertumbuhan, Distribusi & Wawasan</p>
                     </div>
                 </div>
                 <div className="z-10 flex items-center gap-2">

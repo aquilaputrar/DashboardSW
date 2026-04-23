@@ -15,7 +15,9 @@ import { KPICards } from '../components/KPICards';
 import { ComparisonCard } from '../components/ComparisonCard';
 import { CashflowChart, PaymentStatusChart } from '../components/ChartGroup1';
 import { DailyVolumeChart, PopBreakdownChart, SpkStatusChart } from '../components/ChartGroup2';
-import { Loader2, AlertCircle, RefreshCw, Calendar, LayoutDashboard, Menu, Wifi } from 'lucide-react';
+import { Loader2, AlertCircle, RefreshCw, LayoutDashboard, Menu } from 'lucide-react';
+import DateRangePicker from '../components/DateRangePicker';
+import AIAnalyst from '../components/AIAnalyst';
 
 const REFRESH_INTERVAL_MS = 60 * 1000; // 60 seconds
 
@@ -35,7 +37,7 @@ const InvoiceDashboard = ({ onMenuClick }) => {
     });
 
     // Granularity State for PoP Charts
-    const [popBreakdownGranularity, setPopBreakdownGranularity] = useState('Weekly');
+    const [popBreakdownGranularity, setPopBreakdownGranularity] = useState('Daily');
     const [comparisonCardGranularity, setComparisonCardGranularity] = useState('Monthly');
 
     // Fetch Data
@@ -98,10 +100,6 @@ const InvoiceDashboard = ({ onMenuClick }) => {
     const popBreakdownData = getPopBreakdownData(dataForPop, popBreakdownGranularity, anchorDateStr);
     const comparisonData = get1v1ComparisonData(dataForPop, comparisonCardGranularity, anchorDateStr);
 
-    const clearDateFilter = () => {
-        setFilters({ ...filters, dateRange: { start: '', end: '' } });
-    };
-
     if (loading && rawData.length === 0) {
         return (
             <div className="h-full w-full flex flex-col items-center justify-center bg-[#0b0c10]">
@@ -125,13 +123,13 @@ const InvoiceDashboard = ({ onMenuClick }) => {
         return (
             <div className="h-full w-full flex flex-col items-center justify-center text-rose-500">
                 <AlertCircle size={64} className="mb-4" />
-                <h2 className="text-2xl font-bold text-white mb-2">Error Loading Data</h2>
+                <h2 className="text-2xl font-bold text-white mb-2">Gagal Memuat Data</h2>
                 <p className="text-gray-400 mb-6 max-w-md text-center">{error}</p>
                 <button
                     onClick={loadData}
                     className="px-6 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg transition-colors font-medium flex items-center gap-2"
                 >
-                    <RefreshCw size={18} /> Try Again
+                    <RefreshCw size={18} /> Coba Lagi
                 </button>
             </div>
         );
@@ -141,7 +139,7 @@ const InvoiceDashboard = ({ onMenuClick }) => {
         <div className="h-full w-full p-3 md:p-4 lg:px-6 lg:py-4 flex flex-col overflow-hidden animate-fade-in relative">
 
             {/* HEADER & FILTERS */}
-            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-4 gap-3 bg-[#1a1b23] p-3 lg:p-4 rounded-xl border border-gray-800 shadow-lg relative shrink-0">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-3 gap-2 bg-[#1a1b23] p-3 rounded-xl border border-gray-800 shadow-lg relative shrink-0">
                 <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-teal-400 to-teal-600 rounded-l-xl"></div>
 
                 <div className="flex items-center gap-4 z-10">
@@ -155,7 +153,7 @@ const InvoiceDashboard = ({ onMenuClick }) => {
                     <div>
                         <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
                             <LayoutDashboard className="text-teal-500" size={24} />
-                            Finance & Invoice
+                            Keuangan & Faktur
                         </h1>
                         <div className="flex items-center gap-3 mt-1">
                             <p className="text-gray-400 font-medium text-xs">Ringkasan Penjualan, SPK & Tagihan</p>
@@ -172,7 +170,7 @@ const InvoiceDashboard = ({ onMenuClick }) => {
                                 <span className={`w-1.5 h-1.5 rounded-full ${
                                     isLive ? 'bg-teal-400 animate-pulse' : 'bg-gray-500'
                                 }`}></span>
-                                {isLive ? 'LIVE' : 'PAUSED'}
+                                {isLive ? 'LIVE' : 'BERHENTI'}
                             </button>
                             {lastUpdated && (
                                 <span className="text-gray-600 text-[10px]">
@@ -183,46 +181,19 @@ const InvoiceDashboard = ({ onMenuClick }) => {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 z-10 w-full xl:w-auto mt-2 xl:mt-0">
-                    {/* Date Picker Filters */}
-                    <div className="flex flex-col sm:flex-row items-center gap-2 bg-gray-800 border border-gray-700 rounded-lg p-1 mr-2 relative">
-                        <div className="flex items-center gap-1">
-                            <Calendar size={14} className="text-gray-400 ml-2" />
-                            <input
-                                type="date"
-                                title="Start Date (Atau Tanggal Spesifik)"
-                                className="bg-transparent text-gray-300 text-xs px-1 py-1 outline-none cursor-pointer [color-scheme:dark]"
-                                value={filters.dateRange.start}
-                                onChange={(e) => setFilters({ ...filters, dateRange: { ...filters.dateRange, start: e.target.value } })}
-                            />
-                        </div>
-                        <span className="text-gray-500 text-xs px-1 hidden sm:inline">-</span>
-                        <div className="flex items-center gap-1">
-                            <input
-                                type="date"
-                                title="End Date (Kosongkan jika hanya 1 hari)"
-                                className="bg-transparent text-gray-300 text-xs px-1 py-1 outline-none cursor-pointer [color-scheme:dark]"
-                                value={filters.dateRange.end}
-                                onChange={(e) => setFilters({ ...filters, dateRange: { ...filters.dateRange, end: e.target.value } })}
-                            />
-                            {(filters.dateRange.start || filters.dateRange.end) && (
-                                <button
-                                    onClick={clearDateFilter}
-                                    className="text-gray-400 hover:text-white mr-1 px-1 rounded hover:bg-gray-700"
-                                    title="Clear Date Filter"
-                                >
-                                    &times;
-                                </button>
-                            )}
-                        </div>
-                    </div>
+                <div className="flex flex-wrap items-center gap-2 z-10 w-full lg:w-auto mt-1 lg:mt-0">
+                    {/* Date Range Picker */}
+                    <DateRangePicker
+                        value={filters.dateRange}
+                        onChange={(dateRange) => setFilters(prev => ({ ...prev, dateRange }))}
+                    />
 
                     <select
                         className="bg-gray-800 border border-gray-700 text-gray-300 rounded-lg py-1.5 px-3 focus:ring-teal-500 outline-none text-xs font-medium cursor-pointer"
                         value={filters.paymentStatus}
                         onChange={(e) => setFilters({ ...filters, paymentStatus: e.target.value })}
                     >
-                        <option value="ALL">All Payment Status</option>
+                        <option value="ALL">Semua Status Bayar</option>
                         <option value="L">Lunas (L)</option>
                         <option value="BL">Bayar Sebagian (BL)</option>
                         <option value="BB">Belum Bayar (BB)</option>
@@ -233,7 +204,7 @@ const InvoiceDashboard = ({ onMenuClick }) => {
                         value={filters.spkStatus}
                         onChange={(e) => setFilters({ ...filters, spkStatus: e.target.value })}
                     >
-                        <option value="ALL">All SPK Status</option>
+                        <option value="ALL">Semua Status SPK</option>
                         <option value="SELESAI">Selesai</option>
                         <option value="BELUM SELESAI">Belum Selesai</option>
                     </select>
@@ -253,36 +224,36 @@ const InvoiceDashboard = ({ onMenuClick }) => {
             <KPICards kpis={kpis} />
 
             {/* CHARTS GRID */}
-            <div className="flex flex-col gap-4 flex-grow min-h-0 overflow-y-auto lg:overflow-hidden pb-2 pr-1 custom-scrollbar">
+            <div className="flex flex-col gap-3 flex-grow min-h-0 overflow-y-auto lg:overflow-hidden pb-2 custom-scrollbar">
 
                 {/* ROW 1: 3/4 & 1/4 */}
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:h-[48%] min-h-[240px]">
-                    <div className="lg:col-span-3 h-full">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 lg:h-[48%] min-h-[220px] sm:min-h-[200px]">
+                    <div className="sm:col-span-3 min-h-[200px] sm:min-h-0 sm:h-full">
                         <CashflowChart data={cashflowData} />
                     </div>
-                    <div className="lg:col-span-1 h-full">
+                    <div className="sm:col-span-1 min-h-[200px] sm:min-h-0 sm:h-full">
                         <PaymentStatusChart data={paymentStatusData} />
                     </div>
                 </div>
 
                 {/* ROW 2: 4 columns */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:h-[48%] min-h-[220px]">
-                    <div className="lg:col-span-1 h-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:h-[48%] min-h-[180px]">
+                    <div className="min-h-[180px] lg:min-h-0 lg:h-full">
                         <DailyVolumeChart data={dailyVolumeData} />
                     </div>
-                    <div className="lg:col-span-1 h-full">
+                    <div className="min-h-[180px] lg:min-h-0 lg:h-full">
                         <PopBreakdownChart
                             data={popBreakdownData}
                             onGranularityChange={setPopBreakdownGranularity}
                         />
                     </div>
-                    <div className="lg:col-span-1 h-full">
+                    <div className="min-h-[200px] lg:min-h-0 lg:h-full">
                         <ComparisonCard
                             data={comparisonData}
                             onGranularityChange={setComparisonCardGranularity}
                         />
                     </div>
-                    <div className="lg:col-span-1 h-full">
+                    <div className="min-h-[180px] lg:min-h-0 lg:h-full">
                         <SpkStatusChart data={spkStatusData} />
                     </div>
                 </div>
@@ -306,6 +277,8 @@ const InvoiceDashboard = ({ onMenuClick }) => {
                     <p className="text-teal-400 mt-1.5 text-[10px] animate-pulse font-medium tracking-widest uppercase">SINKRONISASI GOOGLE SHEETS</p>
                 </div>
             )}
+
+            <AIAnalyst data={filteredData} />
         </div>
     );
 };

@@ -16,7 +16,7 @@ export const CashflowChart = ({ data }) => {
             axisPointer: { type: 'cross', label: { backgroundColor: '#374151' } }
         },
         legend: {
-            data: ['Total Billing', 'Amount Paid'],
+            data: ['Total Tagihan', 'Total Terbayar'],
             textStyle: { color: '#9ca3af', fontSize: 10 },
             top: 0,
             itemWidth: 10,
@@ -55,7 +55,7 @@ export const CashflowChart = ({ data }) => {
         ],
         series: [
             {
-                name: 'Total Billing',
+                name: 'Total Tagihan',
                 type: 'line',
                 smooth: true,
                 lineStyle: { width: 2, color: '#2EC4B6' },
@@ -72,7 +72,7 @@ export const CashflowChart = ({ data }) => {
                 data: data.totalBill
             },
             {
-                name: 'Amount Paid',
+                name: 'Total Terbayar',
                 type: 'line',
                 smooth: true,
                 lineStyle: { width: 2, color: '#E8A838' },
@@ -93,7 +93,7 @@ export const CashflowChart = ({ data }) => {
 
     return (
         <div className="bg-[#1a1b23] rounded-xl p-3 shadow-lg border border-gray-800 h-full flex flex-col min-h-[160px]">
-            <h3 className="text-white font-semibold text-xs mb-1">Cashflow Trend</h3>
+            <h3 className="text-white font-semibold text-xs mb-1">Tren Arus Kas</h3>
             <div className="flex-grow min-h-0">
                 <ReactECharts option={options} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'svg' }} />
             </div>
@@ -127,7 +127,7 @@ export const PaymentStatusChart = ({ data }) => {
         },
         series: [
             {
-                name: 'Payment Status',
+                name: 'Status Pembayaran',
                 type: 'pie',
                 radius: ['45%', '70%'],
                 center: ['50%', '42%'],
@@ -161,7 +161,7 @@ export const PaymentStatusChart = ({ data }) => {
 
     return (
         <div className="bg-[#1a1b23] rounded-xl p-3 shadow-lg border border-gray-800 h-full flex flex-col min-h-[160px]">
-            <h3 className="text-white font-semibold text-xs mb-0 z-10">Payment Status</h3>
+            <h3 className="text-white font-semibold text-xs mb-0 z-10">Status Pembayaran</h3>
             <div className="flex-grow flex items-center justify-center -mt-2 min-h-0">
                 <ReactECharts option={options} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'svg' }} />
             </div>

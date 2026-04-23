@@ -25,15 +25,15 @@ export const ComparisonCard = ({ data, onGranularityChange }) => {
 
             {/* Header */}
             <div className="p-3 pb-0 flex justify-between items-center z-10 shrink-0">
-                <h2 className="text-white font-semibold text-xs">Period Comparison</h2>
+                <h2 className="text-white font-semibold text-xs">Perbandingan Periode</h2>
                 <select
                     value={granularity}
                     onChange={handleGranularityChange}
                     className="bg-gray-800 border border-gray-700 text-gray-300 text-[10px] rounded py-0.5 px-1 focus:ring-teal-500 outline-none cursor-pointer"
                 >
-                    <option value="Daily">Daily</option>
-                    <option value="Weekly">Weekly</option>
-                    <option value="Monthly">Monthly</option>
+                    <option value="Daily">Harian</option>
+                    <option value="Weekly">Mingguan</option>
+                    <option value="Monthly">Bulanan</option>
                 </select>
             </div>
 
@@ -42,14 +42,14 @@ export const ComparisonCard = ({ data, onGranularityChange }) => {
                 <div className="grid grid-cols-2 gap-2 items-center mb-4 flex-grow">
                     {/* Current Period */}
                     <div className="flex flex-col justify-center h-full">
-                        <p className="text-gray-400 text-xs font-medium mb-1">Current</p>
+                        <p className="text-gray-400 text-xs font-medium mb-1">Periode Ini</p>
                         <p className="text-lg lg:text-xl xl:text-2xl font-bold text-white tracking-tight leading-none">{formatCurrency(current)}</p>
                         <p className="text-[10px] text-gray-500 mt-1">{currentLabel}</p>
                     </div>
 
                     {/* Previous Period */}
                     <div className="pl-3 border-l border-gray-800 flex flex-col justify-center h-full">
-                        <p className="text-gray-400 text-xs font-medium mb-1">Previous</p>
+                        <p className="text-gray-400 text-xs font-medium mb-1">Periode Sebelumnya</p>
                         <p className="text-base lg:text-lg xl:text-xl font-bold text-gray-300 tracking-tight leading-none">{formatCurrency(previous)}</p>
                         <p className="text-[10px] text-gray-500 mt-1">{previousLabel}</p>
                     </div>
@@ -73,7 +73,7 @@ export const ComparisonCard = ({ data, onGranularityChange }) => {
                         </span>
                     </div>
                     <p className="text-xs mt-1 text-gray-400 font-medium">
-                        {isPositive ? '+' : ''}{formatCurrency(deltaAbs)} vs prev
+                        {isPositive ? '+' : ''}{formatCurrency(deltaAbs)} vs sebelumnya
                     </p>
                 </div>
             </div>

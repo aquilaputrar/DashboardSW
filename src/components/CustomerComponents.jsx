@@ -14,7 +14,7 @@ export const CustomerKPICards = ({ kpis }) => {
                     <Users size={100} />
                 </div>
                 <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Total Customers</h3>
+                    <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Total Pelanggan</h3>
                     <div className="p-1.5 lg:p-2 bg-gray-800/50 rounded-lg text-teal-400"><Users size={16} /></div>
                 </div>
                 <div>
@@ -28,7 +28,7 @@ export const CustomerKPICards = ({ kpis }) => {
                     <MapPin size={100} />
                 </div>
                 <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Active Cities</h3>
+                    <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Kota Aktif</h3>
                     <div className="p-1.5 lg:p-2 bg-gray-800/50 rounded-lg text-[#E8A838]"><MapPin size={16} /></div>
                 </div>
                 <div>
@@ -42,14 +42,14 @@ export const CustomerKPICards = ({ kpis }) => {
                     <TrendingUp size={100} />
                 </div>
                 <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Acq. (This Month)</h3>
+                    <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Akuisisi (Bulan Ini)</h3>
                     <div className="p-1.5 lg:p-2 bg-gray-800/50 rounded-lg text-rose-400"><TrendingUp size={16} /></div>
                 </div>
                 <div>
                     <p className="text-lg lg:text-2xl font-bold text-white tracking-tight">{kpis.acquisitionThisMonth.toLocaleString('id-ID')}</p>
                     <div className="mt-1 flex items-center text-[10px]">
                         <span className={`font-medium ${kpis.thisMonthGrowthPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                            {kpis.thisMonthGrowthPct >= 0 ? '▲' : '▼'} {kpis.thisMonthGrowthPct.toFixed(1)}% vs prev
+                            {kpis.thisMonthGrowthPct >= 0 ? '▲' : '▼'} {kpis.thisMonthGrowthPct.toFixed(1)}% vs sebelumnya
                         </span>
                     </div>
                 </div>
@@ -61,7 +61,7 @@ export const CustomerKPICards = ({ kpis }) => {
                     <CheckCircle size={100} />
                 </div>
                 <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Address Complete</h3>
+                    <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Alamat Lengkap</h3>
                     <div className="p-1.5 lg:p-2 bg-gray-800/50 rounded-lg text-teal-400"><CheckCircle size={16} /></div>
                 </div>
                 <div>
@@ -123,7 +123,7 @@ export const TopCitiesChart = ({ data }) => {
         <div className="bg-[#1a1b23] rounded-xl p-4 shadow-lg border border-gray-800 h-full flex flex-col min-h-[300px] relative z-20 group">
             {/* Soft Glow Hover Effect */}
             <div className="absolute -inset-1 bg-gradient-to-r from-teal-500/0 via-teal-500/10 to-teal-500/0 rounded-xl blur opacity-0 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
-            <h3 className="text-white font-semibold flex items-center gap-2 mb-2 z-10"><MapPin size={16} className="text-teal-500" /> Top 10 Cities by Registration</h3>
+            <h3 className="text-white font-semibold flex items-center gap-2 mb-2 z-10"><MapPin size={16} className="text-teal-500" /> 10 Kota Teratas Berdasarkan Registrasi</h3>
             <div className="flex-grow min-h-0 z-10">
                 <ReactECharts option={options} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'svg' }} />
             </div>
@@ -188,7 +188,7 @@ export const CustomerTrendChart = ({ data }) => {
         <div className="bg-[#1a1b23] rounded-xl p-4 shadow-lg border border-gray-800 h-full flex flex-col min-h-[300px] relative z-20 group">
             {/* Soft Glow Hover Effect */}
             <div className="absolute -inset-1 bg-gradient-to-r from-[#E8A838]/0 via-[#E8A838]/10 to-[#E8A838]/0 rounded-xl blur opacity-0 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
-            <h3 className="text-white font-semibold flex items-center gap-2 mb-2 z-10"><TrendingUp size={16} className="text-[#E8A838]" /> Customer Acquisition Trend</h3>
+            <h3 className="text-white font-semibold flex items-center gap-2 mb-2 z-10"><TrendingUp size={16} className="text-[#E8A838]" /> Tren Akuisisi Pelanggan</h3>
             <div className="flex-grow min-h-0 z-10">
                 <ReactECharts option={options} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'svg' }} />
             </div>
@@ -218,7 +218,7 @@ export const GeoMapChart = ({ data }) => {
             backgroundColor: '#1f212a',
             borderColor: '#374151',
             textStyle: { color: '#e5e7eb', fontSize: 10 },
-            formatter: '{b}: {c} Customers'
+            formatter: '{b}: {c} Pelanggan'
         },
         series: [{
             type: 'graph',
@@ -243,11 +243,11 @@ export const GeoMapChart = ({ data }) => {
             <div className="absolute inset-0 bg-[url('https://i.ibb.co/3mb1Lzv/world-map-dark.png')] bg-center bg-no-repeat bg-contain opacity-10 pointer-events-none"></div>
 
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-teal-500/5 blur-[100px] rounded-full pointer-events-none"></div>
-            <h3 className="text-white font-semibold flex items-center gap-2 mb-2 z-10"><MapPin size={16} className="text-teal-500" /> Regional Node Density Highlights</h3>
+            <h3 className="text-white font-semibold flex items-center gap-2 mb-2 z-10"><MapPin size={16} className="text-teal-500" /> Sorotan Kepadatan Node Regional</h3>
             <div className="flex-grow w-full z-10 min-h-0">
                 <ReactECharts option={options} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'svg' }} />
             </div>
-            <p className="text-[10px] text-gray-500 absolute bottom-4 right-4 z-10 font-medium">* Globe abstract clusters (Size & glow represents density)</p>
+            <p className="text-[10px] text-gray-500 absolute bottom-4 right-4 z-10 font-medium">* Globe abstrak klaster (Ukuran & cahaya mewakili kepadatan)</p>
         </div>
     );
 };

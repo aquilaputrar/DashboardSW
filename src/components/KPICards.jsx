@@ -84,7 +84,7 @@ const CollectionRateRing = ({ rate }) => {
                 </div>
             </div>
             <div>
-                <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Collection Rate</h3>
+                <h3 className="text-gray-400 font-medium text-xs lg:text-sm">Tingkat Koleksi</h3>
                 <p className="text-[10px] text-gray-500">Selesai Dibayar</p>
             </div>
         </div>
@@ -95,19 +95,19 @@ export const KPICards = ({ kpis }) => {
     return (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 mb-4 shrink-0">
             <KPICard
-                title="Total Billing"
+                title="Total Tagihan"
                 value={formatCurrency(kpis.totalBilling)}
                 icon={Receipt}
                 type="default"
             />
             <KPICard
-                title="Amount Paid"
+                title="Total Terbayar"
                 value={formatCurrency(kpis.amountPaid)}
                 icon={Wallet}
                 type="success"
             />
             <KPICard
-                title="Remaining Balance"
+                title="Sisa Piutang"
                 value={formatCurrency(kpis.remainingBalance)}
                 icon={AlertCircle}
                 type={kpis.remainingBalance > 0 ? "warning" : "default"}
@@ -122,7 +122,7 @@ export const KPICards = ({ kpis }) => {
             </div>
 
             <KPICard
-                title="Total Invoices"
+                title="Total Invoice"
                 value={kpis.totalInvoices.toLocaleString('id-ID')}
                 icon={Layers}
                 type="default"
